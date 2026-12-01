@@ -1,2 +1,7 @@
 FROM haproxy:3.4.9-alpine@sha256:05e6ea5c22194aca35e5a415342706cebe04a01f512fcc4b814e1a3d0c9e7e1a
+# CVE-2026-124709: require patched OpenSSL while the pinned base catches up.
+USER root
+RUN apk upgrade --no-cache libcrypto3 libssl3 \
+    && apk add --no-cache 'libcrypto3>=3.5.9-r2' 'libssl3>=3.5.9-r2'
+USER haproxy
 COPY worker/proxy.cfg /usr/local/etc/haproxy/haproxy.cfg

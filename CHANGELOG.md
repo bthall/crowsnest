@@ -20,7 +20,7 @@ Version numbers follow the policy in [docs/versioning.md](docs/versioning.md).
 
 ### Fixed
 
-- Upgrade packaged collector OpenSSL libraries to address CVE-2026-124709 while retaining the pinned Python base image.
+- Upgrade OpenSSL libraries in the packaged collector and restricted proxy to address CVE-2026-124709 while retaining reviewed base image digests. Legacy direct-image deployments await verified upstream image refreshes.
 
 - Refresh the pinned collector and proxy base images to include Alpine security fixes in packaged and legacy deployments.
 - Omit unused Python package installers and bootstrap wheels from the standard-library-only collector image, removing vulnerable bundled tooling from the runtime.

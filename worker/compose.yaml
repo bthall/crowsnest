@@ -2,7 +2,7 @@ name: crowsnest-collector
 services:
   socket-proxy:
     container_name: crowsnest-socket-proxy
-    image: haproxy:3.4.8-alpine@sha256:8aa6458a9d22a8364a2d2ee9ce93de0cc4a2789e3cf63f0b44adc972863724d7
+    image: haproxy:3.4.9-alpine@sha256:05e6ea5c22194aca35e5a415342706cebe04a01f512fcc4b814e1a3d0c9e7e1a
     restart: unless-stopped
     user: "0:0"
     read_only: true

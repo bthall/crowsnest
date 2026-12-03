@@ -1,7 +1,9 @@
 FROM python:3.15.2-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd
-# CVE-2026-124709: require patched OpenSSL while the pinned base catches up.
-RUN apk upgrade --no-cache libcrypto3 libssl3 \
-    && apk add --no-cache 'libcrypto3>=3.5.9-r2' 'libssl3>=3.5.9-r2'
+# Require patched OpenSSL and BusyBox while the pinned base catches up.
+RUN apk upgrade --no-cache libcrypto3 libssl3 busybox busybox-binsh ssl_client \
+    && apk add --no-cache \
+        'libcrypto3>=3.5.9-r2' 'libssl3>=3.5.9-r2' \
+        'busybox>=1.37.0-r32' 'busybox-binsh>=1.37.0-r32' 'ssl_client>=1.37.0-r32'
 WORKDIR /app
 COPY worker/collector.py /app/collector.py
 COPY collector/version.json /tmp/collector-version.json

@@ -20,6 +20,8 @@ Version numbers follow the policy in [docs/versioning.md](docs/versioning.md).
 
 ### Fixed
 
+- Upgrade OpenSSL libraries in the packaged collector and restricted proxy to address CVE-2026-124709 while retaining reviewed base image digests. Legacy direct-image deployments await verified upstream image refreshes.
+
 - Refresh the pinned collector and proxy base images to include Alpine security fixes in packaged and legacy deployments.
 - Omit unused Python package installers and bootstrap wheels from the standard-library-only collector image, removing vulnerable bundled tooling from the runtime.
 - Pin collector/notifier runtimes and the read-only socket proxy to reviewed image digests. Bound collector/proxy resources and expose delivery-based Docker health checks without additional notifications.

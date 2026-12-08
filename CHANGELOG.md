@@ -20,9 +20,11 @@ Version numbers follow the policy in [docs/versioning.md](docs/versioning.md).
 
 ### Fixed
 
-- Upgrade BusyBox and its shell/SSL subpackages in the packaged collector and restricted proxy to address CVE-2026-140044. Legacy direct-image deployments still await verified upstream refreshes.
+- Refresh the pinned Python and HAProxy images so legacy direct-image collectors receive the OpenSSL and BusyBox fixes too. Packaged collector 0.11.2 uses the same bases; CI now scans all four packaged and legacy images.
 
-- Upgrade OpenSSL libraries in the packaged collector and restricted proxy to address CVE-2026-124709 while retaining reviewed base image digests. Legacy direct-image deployments await verified upstream image refreshes.
+- Upgrade BusyBox and its shell/SSL subpackages in the packaged collector and restricted proxy to address CVE-2026-140044.
+
+- Upgrade OpenSSL libraries in the packaged collector and restricted proxy to address CVE-2026-124709 while retaining reviewed base image digests.
 
 - Refresh the pinned collector and proxy base images to include Alpine security fixes in packaged and legacy deployments.
 - Omit unused Python package installers and bootstrap wheels from the standard-library-only collector image, removing vulnerable bundled tooling from the runtime.

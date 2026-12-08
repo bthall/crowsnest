@@ -62,9 +62,15 @@ jobs:
             haproxy -c -f /usr/local/etc/haproxy/haproxy.cfg
       - name: Verify actual migration, report delivery, and rollback
         run: python3 scripts/check-updater-docker.py
-      - name: Scan packaged collector and proxy for fixable vulnerabilities
+      - name: Scan packaged and legacy collector images for fixable vulnerabilities
         run: |
-          for image in crowsnest-collector:ci crowsnest-socket-proxy:ci; do
+          mapfile -t legacy_images < <(awk '$1 == "FROM" {print $2}' collector/Dockerfile collector/Dockerfile.proxy)
+          test "${#legacy_images[@]}" -eq 2
+          for image in "${legacy_images[@]}"; do
+            docker pull "$image"
+          done
+          for image in crowsnest-collector:ci crowsnest-socket-proxy:ci "${legacy_images[@]}"; do
+            echo "Scanning $image"
             docker save "$image" --output "$RUNNER_TEMP/collector-image.tar"
             docker run --rm \
               --volume "$RUNNER_TEMP/collector-image.tar:/image.tar:ro" \

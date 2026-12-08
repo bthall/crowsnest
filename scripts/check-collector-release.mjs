@@ -51,8 +51,9 @@ assert.ok(!paths.some(path => path.endsWith('/tags/v' + metadata.version)));
 for (const scenario of ['unchanged', 'source-unbumped', 'source-bumped', 'manager-unbumped', 'manager-bumped', 'truncated-tree']) {
   const oldSha = 'b'.repeat(40), oldBlob = '1'.repeat(40), newBlob = '2'.repeat(40);
   const next = {...metadata};
-  if (scenario.endsWith('-bumped') || scenario === 'manager-unbumped') next.version = '0.11.2';
-  if (scenario === 'manager-bumped') next.managerVersion = '1.0.1';
+  const nextPatch = version => version.replace(/\d+$/, patch => String(Number(patch) + 1));
+  if (scenario.endsWith('-bumped') || scenario === 'manager-unbumped') next.version = nextPatch(metadata.version);
+  if (scenario === 'manager-bumped') next.managerVersion = nextPatch(metadata.managerVersion);
   const candidate = collectorContext(event, 'fixture/crowsnest', next);
   const base = '/repos/' + candidate.repository;
   const oldTree = [

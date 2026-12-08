@@ -48,11 +48,16 @@ assert.ok(paths.some(path => path.endsWith('/tags/collector-v' + metadata.versio
 assert.ok(!paths.some(path => path.endsWith('/tags/v' + metadata.version)));
 
 // An existing release must not silently swallow changed collector inputs.
+function nextPatch(version) {
+  const [major, minor, patch] = version.split('.');
+  return `${major}.${minor}.${BigInt(patch) + 1n}`;
+}
+
 for (const scenario of ['unchanged', 'source-unbumped', 'source-bumped', 'manager-unbumped', 'manager-bumped', 'truncated-tree']) {
   const oldSha = 'b'.repeat(40), oldBlob = '1'.repeat(40), newBlob = '2'.repeat(40);
   const next = {...metadata};
-  if (scenario.endsWith('-bumped') || scenario === 'manager-unbumped') next.version = '0.11.2';
-  if (scenario === 'manager-bumped') next.managerVersion = '1.0.1';
+  if (scenario.endsWith('-bumped') || scenario === 'manager-unbumped') next.version = nextPatch(metadata.version);
+  if (scenario === 'manager-bumped') next.managerVersion = nextPatch(metadata.managerVersion);
   const candidate = collectorContext(event, 'fixture/crowsnest', next);
   const base = '/repos/' + candidate.repository;
   const oldTree = [

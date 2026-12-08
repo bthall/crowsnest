@@ -245,6 +245,7 @@ def report(config, opener):
         raise ValueError('Report exceeds the dashboard limit')
     request = urllib.request.Request(endpoint, data=body, headers={
         'Content-Type': 'application/json',
+        'User-Agent': 'Crowsnest-Collector/' + COLLECTOR_VERSION,
         **({'OAI-Sites-Authorization': 'Bearer ' + config['serviceToken']} if 'serviceToken' in config else {}),
         'Authorization': 'Bearer ' + config['hostToken']
     }, method='POST')

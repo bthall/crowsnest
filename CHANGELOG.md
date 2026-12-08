@@ -20,6 +20,8 @@ Version numbers follow the policy in [docs/versioning.md](docs/versioning.md).
 
 ### Fixed
 
+- Identify collector reports with a versioned `Crowsnest-Collector/<version>` User-Agent to address Cloudflare error 1010 rejections of Python's default urllib signature.
+
 - Upgrade BusyBox and its shell/SSL subpackages in the packaged collector and restricted proxy to address CVE-2026-140044. Legacy direct-image deployments still await verified upstream refreshes.
 
 - Upgrade OpenSSL libraries in the packaged collector and restricted proxy to address CVE-2026-124709 while retaining reviewed base image digests. Legacy direct-image deployments await verified upstream image refreshes.

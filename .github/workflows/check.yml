@@ -27,6 +27,7 @@ jobs:
       - name: Require versions for changed collector release inputs
         run: node scripts/check-collector-changes.mjs
       - run: npm run check
+      - run: python3 scripts/check-legacy-python-policy.py
   container:
     name: Standalone Docker deployment
     runs-on: ubuntu-24.04
@@ -62,13 +63,31 @@ jobs:
             haproxy -c -f /usr/local/etc/haproxy/haproxy.cfg
       - name: Verify actual migration, report delivery, and rollback
         run: python3 scripts/check-updater-docker.py
-      - name: Scan packaged collector and proxy for fixable vulnerabilities
+      - name: Scan packaged and legacy collector images for fixable vulnerabilities
         run: |
-          for image in crowsnest-collector:ci crowsnest-socket-proxy:ci; do
+          mapfile -t legacy_images < <(awk '$1 == "FROM" {print $2}' collector/Dockerfile collector/Dockerfile.proxy)
+          test "${#legacy_images[@]}" -eq 2
+          for image in "${legacy_images[@]}"; do
+            docker pull "$image"
+          done
+          for image in crowsnest-collector:ci crowsnest-socket-proxy:ci "${legacy_images[@]}"; do
+            echo "Scanning $image"
+            scan_options=()
+            policy_volumes=()
+            if [[ "$image" == "${legacy_images[0]}" ]]; then
+              docker run --rm --interactive --network none --read-only \
+                --cap-drop ALL --security-opt no-new-privileges:true \
+                --memory 96m --pids-limit 16 --entrypoint python \
+                --volume "$PWD/security/legacy-python-policy.json:/policy.json:ro" \
+                "$image" - "$image" /policy.json < scripts/legacy-python-policy.py \
+                > "$RUNNER_TEMP/legacy-python.trivyignore.yaml"
+              scan_options=(--ignorefile /legacy-python.trivyignore.yaml --show-suppressed)
+              policy_volumes=(--volume "$RUNNER_TEMP/legacy-python.trivyignore.yaml:/legacy-python.trivyignore.yaml:ro")
+            fi
             docker save "$image" --output "$RUNNER_TEMP/collector-image.tar"
-            docker run --rm \
+            docker run --rm "${policy_volumes[@]}" \
               --volume "$RUNNER_TEMP/collector-image.tar:/image.tar:ro" \
               aquasec/trivy:0.75.0@sha256:af6acf9a6b85dfe389a1941505c0ce9efef52a4719635e1a962f022a3d855daa \
               image --input /image.tar --scanners vuln --severity HIGH,CRITICAL \
-              --ignore-unfixed --exit-code 1 --no-progress
+              --ignore-unfixed --exit-code 1 --no-progress "${scan_options[@]}"
           done

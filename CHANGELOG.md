@@ -15,14 +15,20 @@ Version numbers follow the policy in [docs/versioning.md](docs/versioning.md).
 
 - Update the standalone SQLite driver to better-sqlite3 13.2.0, including SQLite 3.54.1 and native-library detection fixes.
 - Refresh the digest-pinned Node 24 LTS base used to build and run the standalone image.
-- Update packaged and legacy collector runtimes to Python 3.15.2 and HAProxy 3.4.9, and scan both packaged images for fixable high/critical vulnerabilities in pull requests.
+- Update packaged and legacy collector runtimes to Python 3.15.3 and HAProxy 3.4.9, and scan both packaged images for fixable high/critical vulnerabilities in pull requests.
 - Overlap host-list storage reads within a fixed concurrency budget, including when signal alerts are enabled.
 
 ### Fixed
 
-- Upgrade BusyBox and its shell/SSL subpackages in the packaged collector and restricted proxy to address CVE-2026-140044. Legacy direct-image deployments still await verified upstream refreshes.
+- Identify collector reports with a versioned `Crowsnest-Collector/<version>` User-Agent to address Cloudflare error 1010 rejections of Python's default urllib signature.
 
-- Upgrade OpenSSL libraries in the packaged collector and restricted proxy to address CVE-2026-124709 while retaining reviewed base image digests. Legacy direct-image deployments await verified upstream image refreshes.
+- Update legacy Python to 3.15.3, including patched bundled msgpack and urllib3. The remaining setuptools metadata finding is assessed only for the pinned image after code-absence, version, and expiry checks; all other scan failures remain blocking.
+
+- Refresh the pinned Python and HAProxy images so legacy direct-image collectors receive the OpenSSL and BusyBox fixes too. Packaged collector 0.11.3 uses the same bases; CI now scans all four packaged and legacy images.
+
+- Upgrade BusyBox and its shell/SSL subpackages in the packaged collector and restricted proxy to address CVE-2026-140044.
+
+- Upgrade OpenSSL libraries in the packaged collector and restricted proxy to address CVE-2026-124709 while retaining reviewed base image digests.
 
 - Refresh the pinned collector and proxy base images to include Alpine security fixes in packaged and legacy deployments.
 - Omit unused Python package installers and bootstrap wheels from the standard-library-only collector image, removing vulnerable bundled tooling from the runtime.

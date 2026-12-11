@@ -1,4 +1,4 @@
-FROM haproxy:3.4.9-alpine@sha256:05e6ea5c22194aca35e5a415342706cebe04a01f512fcc4b814e1a3d0c9e7e1a
+FROM haproxy:3.4.9-alpine@sha256:20cfe19cceb8d042d967bdfa7f77f51909beb319da5056d8594572620f0a2ceb
 # Require patched OpenSSL and BusyBox while the pinned base catches up.
 USER root
 RUN apk upgrade --no-cache libcrypto3 libssl3 busybox busybox-binsh ssl_client \

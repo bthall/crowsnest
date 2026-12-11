@@ -1,4 +1,4 @@
-FROM python:3.15.2-alpine@sha256:0f9552bb28711333da16915ec146f5e6bb44a7fdac9ced15dc17c2e0206346dd
+FROM python:3.15.3-alpine@sha256:48c53a5a356e3f955049f568808a1497e3d2fed2db1f792b6525218e3bf7d8c7
 # Require patched OpenSSL and BusyBox while the pinned base catches up.
 RUN apk upgrade --no-cache libcrypto3 libssl3 busybox busybox-binsh ssl_client \
     && apk add --no-cache \

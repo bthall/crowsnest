@@ -20,6 +20,8 @@ Version numbers follow the policy in [docs/versioning.md](docs/versioning.md).
 
 ### Fixed
 
+- Identify collector reports with a versioned `Crowsnest-Collector/<version>` User-Agent to address Cloudflare error 1010 rejections of Python's default urllib signature.
+
 - Update legacy Python to 3.15.3, including patched bundled msgpack and urllib3. The remaining setuptools metadata finding is assessed only for the pinned image after code-absence, version, and expiry checks; all other scan failures remain blocking.
 
 - Refresh the pinned Python and HAProxy images so legacy direct-image collectors receive the OpenSSL and BusyBox fixes too. Packaged collector 0.11.3 uses the same bases; CI now scans all four packaged and legacy images.

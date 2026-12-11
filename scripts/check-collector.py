@@ -63,6 +63,12 @@ class CollectorChecks(unittest.TestCase):
                 self.report(Sink(reply))
         self.heartbeat.assert_not_called()
 
+    def test_report_identifies_collector_to_the_dashboard(self):
+        sink = Sink()
+        self.report(sink)
+        self.assertEqual(sink.requests[0].get_header('User-agent'),
+                         'Crowsnest-Collector/' + collector.COLLECTOR_VERSION)
+
     def test_public_updater_metadata_is_bounded_optional_and_allowlisted(self):
         value = {'autoUpdates': False, 'lastAttempt': '2026-10-29T20:00:00Z',
                  'lastResult': 'rolled_back', 'fromVersion': '0.11.1', 'toVersion': '0.11.2',

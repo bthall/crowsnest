@@ -1,0 +1,14 @@
+{
+  "image": "python:3.15.3-alpine@sha256:48c53a5a356e3f955049f568808a1497e3d2fed2db1f792b6525218e3bf7d8c7",
+  "python_version": [
+    3,
+    15,
+    3
+  ],
+  "vulnerability": "CVE-2025-47273",
+  "purl": "pkg:pypi/setuptools@70.3.0",
+  "reviewed": "2026-12-09",
+  "expires": "2027-01-08",
+  "advisory": "https://github.com/pypa/setuptools/security/advisories/GHSA-5rjg-fvgr-3xxf",
+  "reason": "The image contains only pip's vendored pkg_resources metadata for setuptools 70.3.0; the advisory's setuptools/package_index.py code is absent. Apply only after the pinned-image, version, code-absence and vendor checks pass."
+}

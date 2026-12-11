@@ -6,6 +6,11 @@ import {checkDependencies, runtimePin, synchronizeCompose} from './collector-dep
 
 // Real repository drift is a failing check, not something CI silently rewrites.
 checkDependencies();
+const collectorDockerfile = 'collector/Dockerfile';
+const collectorImage = runtimePin(readFileSync(collectorDockerfile, 'utf8'), 'python', collectorDockerfile);
+assert.match(collectorImage, /^python:\d+\.\d+\.\d+-alpine(?:\d+\.\d+)?@sha256:/,
+  'The production collector requires a stable Python x.y.z-alpine tag pinned by digest.');
+
 const python = 'python:3.13.18-alpine@sha256:' + 'a'.repeat(64);
 const proxy = 'haproxy:3.0.31-alpine@sha256:' + 'b'.repeat(64);
 const oldPython = 'python:3.13.17-alpine@sha256:' + 'c'.repeat(64);

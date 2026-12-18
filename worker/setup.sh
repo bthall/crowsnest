@@ -56,23 +56,25 @@ cd -- "$target"
 __WRITE_FILES__
 printf 'COLLECTOR_UID=%s\nCOLLECTOR_GID=%s\n' "$owner_uid" "$owner_gid" > .env
 chmod 0600 collector.json .env
-chmod 0644 compose.yaml collector.py proxy.cfg
+chmod 0644 compose.yaml build-runtimes.sh collector.py proxy.cfg
 chmod 0700 crowsnest
 if [[ "$EUID" == 0 ]]; then
-    chown "$owner_uid:$owner_gid" -- . compose.yaml collector.py proxy.cfg crowsnest collector.json .env
+    chown "$owner_uid:$owner_gid" -- . compose.yaml build-runtimes.sh collector.py proxy.cfg crowsnest collector.json .env
 fi
 "${DOCKER[@]}" compose config --quiet
 if [[ "${CROWSNEST_PREPARE_ONLY:-0}" == 1 ]]; then
     printf '\nPrivate Compose files prepared at %s\n' "$target"
-    printf 'Review compose.yaml, collector.py and proxy.cfg before starting.\n'
+    printf 'Review compose.yaml, build-runtimes.sh, collector.py and proxy.cfg before starting.\n'
     printf 'Then run: cd %q && ' "$target"
+    printf 'bash build-runtimes.sh '
+    printf '%q ' "${DOCKER[@]}"
+    printf '&& '
     printf '%q ' "${DOCKER[@]}"
     printf 'compose up -d\n'
     exit 0
 fi
-"${DOCKER[@]}" compose pull
-if ! "${DOCKER[@]}" compose up -d; then
-    echo "Startup failed. Installation files are retained at $target." >&2
+if ! bash build-runtimes.sh "${DOCKER[@]}" || ! "${DOCKER[@]}" compose up -d; then
+    echo "Runtime build or startup failed. Installation files are retained at $target." >&2
     exit 1
 fi
 printf '\nCollector installed at %s\n' "$target"

@@ -88,7 +88,7 @@ class IngestHandler(BaseHTTPRequestHandler):
         self.wfile.write(body)
 
 
-def prepare_installation(root, project, collector_name, proxy_name, images, ingest):
+def prepare_installation(root, project, collector_name, proxy_name, ingest):
     """Start with shipped legacy files plus ordinary Compose overrides."""
     metadata = json.loads((REPOSITORY / 'collector/version.json').read_text())
     source = (REPOSITORY / 'worker/collector.py').read_text()
@@ -101,8 +101,6 @@ def prepare_installation(root, project, collector_name, proxy_name, images, inge
     template = template.replace('name: crowsnest-collector\n', 'name: ' + project + '\n', 1)
     template = template.replace('container_name: crowsnest-collector', 'container_name: ' + collector_name)
     template = template.replace('container_name: crowsnest-socket-proxy', 'container_name: ' + proxy_name)
-    template = re.sub(r'(?m)^    image: python:[^\n]+$', '    image: ' + images['collector'], template)
-    template = re.sub(r'(?m)^    image: haproxy:[^\n]+$', '    image: ' + images['proxy'], template)
     (root / 'compose.yaml').write_text(template)
     overrides = {'services': {
         'collector': {
@@ -155,7 +153,7 @@ def main():
         engine = None
         manager = None
         try:
-            metadata = prepare_installation(root, project, collector_name, proxy_name, images, ingest)
+            metadata = prepare_installation(root, project, collector_name, proxy_name, ingest)
             original = {name: (root / name).read_bytes() for name in
                         ['.env', 'collector.json', 'collector.py', 'proxy.cfg', 'compose.yaml', 'compose.override.yaml']}
             engine = manager_module.Engine(root)
@@ -174,6 +172,10 @@ def main():
             assert resolved['name'] == project
             assert resolved['services']['collector']['environment']['PRESERVE_LITERAL'] == 'literal:${DO_NOT_EXPAND}:$:100%'
             assert manager_module.legacy_mount(resolved)
+            for service in ('collector', 'socket-proxy'):
+                image = resolved['services'][service]['image']
+                assert image.startswith('crowsnest-local/')
+                assert command(['docker', 'image', 'inspect', '--format', '{{.Id}}', image]) not in images.values()
             manager_module.atomic_json(manager.directory / 'legacy.json', resolved)
             engine.deploy(manager.directory / 'legacy.json')
             assert engine.healthy(manager.directory / 'legacy.json', 90), 'Legacy fixture must deliver an accepted report before migration'

@@ -27,9 +27,11 @@ support changes also require a newer `managerVersion`; raise
 increase must include compatibility tests and a documented migration; metadata
 alone cannot make an incompatible report format work. The publication job repeats
 the source comparison before skipping an existing version or publishing a new one.
-Runtime pins are grouped across collector Dockerfiles and legacy Compose by
-Dependabot; `node scripts/collector-dependencies.mjs --write` synchronizes a manual
-pin change, and CI rejects mismatches.
+Dependabot tracks the upstream runtime pins in the collector Dockerfiles.
+`node scripts/collector-dependencies.mjs --write` updates the local legacy image
+tags after changes to the shared runtime recipes, and CI rejects mismatches. Use a stable Python `x.y.z-alpine` or
+`x.y.z-alpine<major.minor>` tag with a digest. CI checks the tag and confirms
+that the packaged interpreter reports a final release.
 
 During initial development (`0.x.y`), a minor release may introduce a documented incompatible change. Patch releases contain compatible fixes. An incompatible change must include release notes and instructions for affected users. The retirement of the one-time relocation endpoint is part of `0.2.0`; existing collectors continue reporting through the same ingestion route.
 

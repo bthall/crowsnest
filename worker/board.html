@@ -123,7 +123,7 @@
     </div>
     <div id="setup-start" hidden>
       <h3>Start the collector on <span id="setup-start-host"></span></h3>
-      <ol class="setup-instructions"><li>Review <code>compose.yaml</code>, <code>collector.py</code>, and <code>proxy.cfg</code> in the installation directory.</li><li>Choose whether your Docker commands need sudo, then copy and run the commands below in the <strong>same host terminal</strong>.</li><li>After Docker Compose finishes, choose <strong>I’ve started the collector</strong> to check its first report here.</li></ol>
+      <ol class="setup-instructions"><li>Review <code>compose.yaml</code>, <code>build-runtimes.sh</code>, <code>collector.py</code>, and <code>proxy.cfg</code> in the installation directory.</li><li>Choose whether your Docker commands need sudo, then copy and run the commands below in the <strong>same host terminal</strong>.</li><li>After Docker Compose finishes, choose <strong>I’ve started the collector</strong> to check its first report here.</li></ol>
       <label for="sudo-docker" class="checkbox-label"><input id="sudo-docker" type="checkbox" checked> My Docker commands require sudo</label>
       <div class="command-heading"><strong>Start the collector</strong><button id="copy-deploy" type="button" class="secondary">Copy start commands</button><span id="deploy-copy-status" role="status"></span></div><pre><code id="deploy-commands"></code></pre>
       <p class="input-help">Docker Compose downloads the images and starts two containers. A successful command does not confirm connection; the next step waits for an actual report.</p>

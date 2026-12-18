@@ -1,9 +1,10 @@
 FROM python:3.15.3-alpine@sha256:48c53a5a356e3f955049f568808a1497e3d2fed2db1f792b6525218e3bf7d8c7
-# Require patched OpenSSL and BusyBox while the pinned base catches up.
-RUN apk upgrade --no-cache libcrypto3 libssl3 busybox busybox-binsh ssl_client \
+# Require patched system libraries while the pinned base catches up.
+RUN apk upgrade --no-cache libcrypto3 libssl3 busybox busybox-binsh ssl_client sqlite-libs \
     && apk add --no-cache \
         'libcrypto3>=3.5.9-r2' 'libssl3>=3.5.9-r2' \
-        'busybox>=1.37.0-r32' 'busybox-binsh>=1.37.0-r32' 'ssl_client>=1.37.0-r32'
+        'busybox>=1.37.0-r32' 'busybox-binsh>=1.37.0-r32' 'ssl_client>=1.37.0-r32' \
+        'sqlite-libs>=3.54.1-r1'
 WORKDIR /app
 COPY worker/collector.py /app/collector.py
 COPY collector/version.json /tmp/collector-version.json

@@ -1,9 +1,10 @@
-"""Generate one expiring raw-image assessment only after checking its actual contents."""
+"""Generate expiring raw-image assessments after checking the image contents."""
 import datetime as dt
 import importlib.util
 import json
 from pathlib import Path
 import re
+import shutil
 import sys
 import sysconfig
 import zipfile
@@ -59,6 +60,21 @@ def assess(root, policy, image, version, today, installed_setuptools=False):
             'statement': policy['reason'] + ' Image: ' + image + ' Advisory: ' + policy['advisory']}]}
 
 
+def assess_sqlite(policy, image, installed, executable_present):
+    # The caller has already checked the exact image, runtime and assessment dates.
+    finding = policy['sqlite']
+    require(finding['id'] == 'CVE-2026-119586'
+            and finding['purl'] == 'pkg:apk/alpine/sqlite-libs@3.54.1-r0',
+            'Unexpected SQLite assessment scope')
+    require(re.search(r'(?m)^P:sqlite-libs\nV:3\.54\.1-r0$', installed),
+            'SQLite library assessment needs review')
+    require(not executable_present and not re.search(r'(?m)^P:sqlite(?:-tools)?$', installed),
+            'SQLite command-line shell is present')
+    return {'id': finding['id'], 'purls': [finding['purl']],
+            'expired_at': policy['expires'] + 'T00:00:00Z',
+            'statement': finding['reason'] + ' Image: ' + image + ' Advisory: ' + finding['advisory']}
+
+
 if __name__ == '__main__':
     try:
         require(len(sys.argv) == 3, 'Usage: legacy-python-policy.py IMAGE POLICY')
@@ -66,6 +82,11 @@ if __name__ == '__main__':
         result = assess(Path(sysconfig.get_path('stdlib')), policy, sys.argv[1],
                         sys.version_info[:3], dt.datetime.now(dt.timezone.utc).date(),
                         importlib.util.find_spec('setuptools') is not None)
+        shell_paths = ('/bin/sqlite3', '/usr/bin/sqlite3', '/usr/local/bin/sqlite3')
+        executable_present = shutil.which('sqlite3') is not None or any(
+            Path(path).exists() or Path(path).is_symlink() for path in shell_paths)
+        installed = Path('/lib/apk/db/installed').read_text()
+        result['vulnerabilities'].append(assess_sqlite(policy, sys.argv[1], installed, executable_present))
         print(json.dumps(result))
     except (ValueError, KeyError, OSError, zipfile.BadZipFile) as error:
         print('Legacy Python assessment refused: ' + str(error), file=sys.stderr)

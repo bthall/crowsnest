@@ -20,6 +20,8 @@ Version numbers follow the policy in [docs/versioning.md](docs/versioning.md).
 
 ### Fixed
 
+- Require the patched Alpine SQLite library in packaged collector images.
+
 - Identify collector reports with a versioned `Crowsnest-Collector/<version>` User-Agent to address Cloudflare error 1010 rejections of Python's default urllib signature.
 
 - Update legacy Python to 3.15.3, including patched bundled msgpack and urllib3. The remaining setuptools metadata finding is assessed only for the pinned image after code-absence, version, and expiry checks; all other scan failures remain blocking.

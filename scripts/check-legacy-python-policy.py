@@ -1,4 +1,4 @@
-"""Ensure the one raw-image assessment cannot hide real vulnerable code."""
+"""Check that raw-image assessments cannot hide affected components."""
 import copy
 import datetime as dt
 import importlib.util
@@ -40,6 +40,22 @@ class AssessmentChecks(unittest.TestCase):
         self.assertEqual(len(result['vulnerabilities']), 1)
         self.assertEqual(result['vulnerabilities'][0]['id'], 'CVE-2025-47273')
         self.assertEqual(result['vulnerabilities'][0]['purls'], ['pkg:pypi/setuptools@70.3.0'])
+
+    def test_sqlite_assessment_requires_library_metadata_and_no_shell(self):
+        installed = 'P:sqlite-libs\nV:3.54.1-r0\n'
+        result = module.assess_sqlite(POLICY, POLICY['image'], installed, False)
+        self.assertEqual(result['id'], 'CVE-2026-119586')
+        self.assertEqual(result['purls'], ['pkg:apk/alpine/sqlite-libs@3.54.1-r0'])
+        with self.assertRaisesRegex(ValueError, 'shell is present'):
+            module.assess_sqlite(POLICY, POLICY['image'], installed, True)
+        with self.assertRaisesRegex(ValueError, 'shell is present'):
+            module.assess_sqlite(POLICY, POLICY['image'], installed + '\nP:sqlite\nV:3.54.1-r0\n', False)
+        with self.assertRaisesRegex(ValueError, 'needs review'):
+            module.assess_sqlite(POLICY, POLICY['image'], installed.replace('-r0', '-r1'), False)
+        policy = copy.deepcopy(POLICY)
+        policy['sqlite']['purl'] = 'pkg:apk/alpine/sqlite@3.54.1-r0'
+        with self.assertRaisesRegex(ValueError, 'scope'):
+            module.assess_sqlite(policy, POLICY['image'], installed, False)
 
     def test_real_or_compiled_code_is_rejected(self):
         for name in ('site-packages/setuptools/package_index.py', 'site-packages/package_index.pyc'):

@@ -10,5 +10,11 @@
   "reviewed": "2026-12-09",
   "expires": "2027-01-08",
   "advisory": "https://github.com/pypa/setuptools/security/advisories/GHSA-5rjg-fvgr-3xxf",
-  "reason": "The image contains only pip's vendored pkg_resources metadata for setuptools 70.3.0; the advisory's setuptools/package_index.py code is absent. Apply only after the pinned-image, version, code-absence and vendor checks pass."
+  "reason": "The image contains only pip's vendored pkg_resources metadata for setuptools 70.3.0; the advisory's setuptools/package_index.py code is absent. Apply only after the pinned-image, version, code-absence and vendor checks pass.",
+  "sqlite": {
+    "id": "CVE-2026-119586",
+    "purl": "pkg:apk/alpine/sqlite-libs@3.54.1-r0",
+    "advisory": "https://security.alpinelinux.org/vuln/CVE-2026-119586",
+    "reason": "This pinned raw image contains sqlite-libs only. The SQLite command-line shell affected by the advisory is absent."
+  }
 }

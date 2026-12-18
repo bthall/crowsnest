@@ -6,6 +6,7 @@
 !scripts/
 !scripts/build-board.mjs
 !scripts/collector-metadata.mjs
+!scripts/collector-dependencies.mjs
 !worker/
 !worker/**
 !collector/

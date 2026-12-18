@@ -1,4 +1,5 @@
 import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {buildLegacyRuntimes} from './collector-dependencies.mjs';
 import {readCollectorMetadata,renderManager} from './collector-metadata.mjs';
 let source=await readFile('worker/index.js','utf8');
 const {version}=JSON.parse(await readFile('package.json','utf8'));
@@ -23,6 +24,7 @@ for(const [placeholder,file] of [['__UPDATE_MANAGER_SOURCE__','collector/crowsne
   if(file==='worker/board.js')content=versions+'\n'+collectorDirectory+'\n'+content;
   source=source.replace("'"+placeholder+"'",()=>JSON.stringify(content));
 }
+source=source.replace("'__RUNTIME_BUILD_SOURCE__'",()=>JSON.stringify(buildLegacyRuntimes()));
 source=source.replace("'__LOGO_BASE64__'",JSON.stringify((await readFile('worker/assets/crowsnest-mark.png')).toString('base64')));
 await mkdir('dist/server',{recursive:true});
 await writeFile('dist/server/index.js',source);

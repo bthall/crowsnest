@@ -535,7 +535,7 @@ function setupStage(stage) {
 }
 function updateCommands() {
   const docker=$('sudo-docker').checked?'sudo docker':'docker';
-  $('deploy-commands').textContent='cd /srv/docker/crowsnest-collector &&\n'+docker+' compose config --quiet &&\n'+docker+' compose up -d';
+  $('deploy-commands').textContent='cd /srv/docker/crowsnest-collector &&\n'+docker+' compose config --quiet &&\n'+'bash build-runtimes.sh '+docker+' &&\n'+docker+' compose up -d';
   $('transfer-commands').textContent='test ! -e /srv/docker/crowsnest-collector &&\nsudo install -d -m 0700 -o "$(id -u)" -g "$(id -g)" /srv/docker/crowsnest-collector &&\ncd /srv/docker/crowsnest-collector &&\n(umask 077\n tar --keep-old-files -xf ~/Downloads/crowsnest-collector.tar &&\n printf \'COLLECTOR_UID=%s\\nCOLLECTOR_GID=%s\\n\' "$(id -u)" "$(id -g)" > .env)';
   $('log-command').textContent='cd /srv/docker/crowsnest-collector\n'+docker+' compose logs --tail=30 collector';
 }

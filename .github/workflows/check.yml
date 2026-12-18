@@ -27,7 +27,6 @@ jobs:
       - name: Require versions for changed collector release inputs
         run: node scripts/check-collector-changes.mjs
       - run: npm run check
-      - run: python3 scripts/check-legacy-python-policy.py
   container:
     name: Standalone Docker deployment
     runs-on: ubuntu-24.04
@@ -42,6 +41,11 @@ jobs:
           package-manager-cache: false
       - run: docker build --tag crowsnest:ci .
       - run: node scripts/check-docker.mjs crowsnest:ci
+      - name: Build patched legacy runtimes
+        shell: bash
+        run: |
+          node scripts/collector-dependencies.mjs --build-script > "$RUNNER_TEMP/build-runtimes.sh"
+          bash "$RUNNER_TEMP/build-runtimes.sh"
       - run: node scripts/check-proxy.mjs
   collector-images:
     name: Collector image packaging
@@ -72,33 +76,28 @@ jobs:
           "
           docker run --rm --network none crowsnest-socket-proxy:ci \
             haproxy -c -f /usr/local/etc/haproxy/haproxy.cfg
+      - name: Build patched legacy runtimes
+        shell: bash
+        run: |
+          node scripts/collector-dependencies.mjs --build-script > "$RUNNER_TEMP/build-runtimes.sh"
+          bash "$RUNNER_TEMP/build-runtimes.sh"
       - name: Verify actual migration, report delivery, and rollback
         run: python3 scripts/check-updater-docker.py
       - name: Scan packaged and legacy collector images for fixable vulnerabilities
+        shell: bash
+        env:
+          COLLECTOR_UID: '1000'
+          COLLECTOR_GID: '1000'
         run: |
-          mapfile -t legacy_images < <(awk '$1 == "FROM" {print $2}' collector/Dockerfile collector/Dockerfile.proxy)
+          legacy_images="$(docker compose --file worker/compose.yaml config --images)"
+          mapfile -t legacy_images <<< "$legacy_images"
           test "${#legacy_images[@]}" -eq 2
-          for image in "${legacy_images[@]}"; do
-            docker pull "$image"
-          done
           for image in crowsnest-collector:ci crowsnest-socket-proxy:ci "${legacy_images[@]}"; do
             echo "Scanning $image"
-            scan_options=()
-            policy_volumes=()
-            if [[ "$image" == "${legacy_images[0]}" ]]; then
-              docker run --rm --interactive --network none --read-only \
-                --cap-drop ALL --security-opt no-new-privileges:true \
-                --memory 96m --pids-limit 16 --entrypoint python \
-                --volume "$PWD/security/legacy-python-policy.json:/policy.json:ro" \
-                "$image" - "$image" /policy.json < scripts/legacy-python-policy.py \
-                > "$RUNNER_TEMP/legacy-python.trivyignore.yaml"
-              scan_options=(--ignorefile /legacy-python.trivyignore.yaml --show-suppressed)
-              policy_volumes=(--volume "$RUNNER_TEMP/legacy-python.trivyignore.yaml:/legacy-python.trivyignore.yaml:ro")
-            fi
             docker save "$image" --output "$RUNNER_TEMP/collector-image.tar"
-            docker run --rm "${policy_volumes[@]}" \
+            docker run --rm \
               --volume "$RUNNER_TEMP/collector-image.tar:/image.tar:ro" \
               aquasec/trivy:0.75.0@sha256:af6acf9a6b85dfe389a1941505c0ce9efef52a4719635e1a962f022a3d855daa \
               image --input /image.tar --scanners vuln --severity HIGH,CRITICAL \
-              --ignore-unfixed --exit-code 1 --no-progress "${scan_options[@]}"
+              --ignore-unfixed --exit-code 1 --no-progress
           done

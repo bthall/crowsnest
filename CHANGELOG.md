@@ -20,7 +20,7 @@ Version numbers follow the policy in [docs/versioning.md](docs/versioning.md).
 
 ### Fixed
 
-- Require the patched Alpine SQLite library in packaged collector images.
+- Require patched BusyBox and SQLite in both packaged collector images and locally built source enrollment runtimes. The collector remains on stable Python 3.15.3.
 
 - Identify collector reports with a versioned `Crowsnest-Collector/<version>` User-Agent to address Cloudflare error 1010 rejections of Python's default urllib signature.
 

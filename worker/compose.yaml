@@ -2,7 +2,7 @@ name: crowsnest-collector
 services:
   socket-proxy:
     container_name: crowsnest-socket-proxy
-    image: haproxy:3.4.9-alpine@sha256:20cfe19cceb8d042d967bdfa7f77f51909beb319da5056d8594572620f0a2ceb
+    image: haproxy:3.5.1-alpine@sha256:41d4b184a81d499ecd2fbb5cd3e268a7c93d7c0a4398c26133e1efada4766cd4
     restart: unless-stopped
     user: "0:0"
     read_only: true
@@ -23,7 +23,7 @@ services:
       start_period: 60s
   collector:
     container_name: crowsnest-collector
-    image: python:3.15.3-alpine@sha256:48c53a5a356e3f955049f568808a1497e3d2fed2db1f792b6525218e3bf7d8c7
+    image: python:3.15.3-alpine@sha256:13776e2caf0d34b5e76aedb7cec8682d4912b694e2cfda15ec7391124c1d211b
     user: "${COLLECTOR_UID:?Set COLLECTOR_UID in .env}:${COLLECTOR_GID:?Set COLLECTOR_GID in .env}"
     restart: unless-stopped
     command: [python, -u, /app/collector.py]

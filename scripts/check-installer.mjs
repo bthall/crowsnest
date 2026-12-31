@@ -15,6 +15,7 @@ if [[ "$*" == 'container inspect '* ]]; then
   exit 1
 fi
 if [[ "$*" == 'info' && "\${TEST_DOCKER_DENIED:-}" == 1 && "\${TEST_USING_SUDO:-}" != 1 ]]; then exit 1; fi
+if [[ "$*" == 'build '* && "\${TEST_RUNTIME_BUILD_FAILURE:-}" == 1 ]]; then exit 1; fi
 if [[ "$*" == 'compose up -d' && "\${TEST_STARTUP_FAILURE:-}" == 1 ]]; then exit 1; fi
 `);
 writeFileSync(path.join(bin,'sudo'),`#!/usr/bin/env bash
@@ -35,6 +36,8 @@ try {
   assert.equal(statSync(path.join(target,'collector.json')).mode&0o777,0o600);
   assert.equal(statSync(path.join(target,'.env')).mode&0o777,0o600);
   assert.equal(statSync(path.join(target,'proxy.cfg')).mode&0o777,0o644);
+  assert.equal(statSync(path.join(target,'build-runtimes.sh')).mode&0o777,0o644);
+  assert.equal(readFileSync(calls,'utf8').split('\n').filter(line=>line.startsWith('build --pull --no-cache --tag ')).length,2);
   assert.equal(statSync(path.join(target,'crowsnest')).mode&0o777,0o700);
   assert.equal(readFileSync(path.join(target,'crowsnest'),'utf8'),renderManager(readFileSync('collector/crowsnest','utf8'),readCollectorMetadata())+'\n');
   const compose=readFileSync(path.join(target,'compose.yaml'),'utf8');
@@ -55,7 +58,7 @@ try {
   assert.equal(statSync(path.join(prepared,'collector.json')).mode&0o777,0o600);
   assert.equal(statSync(path.join(prepared,'.env')).mode&0o777,0o600);
   assert.equal(statSync(path.join(prepared,'collector.json')).uid,process.getuid());
-  assert.doesNotMatch(readFileSync(calls,'utf8'),/compose (?:pull|up)/);
+  assert.doesNotMatch(readFileSync(calls,'utf8'),/compose (?:pull|up)|^build /m);
   const preparedConfig=readFileSync(path.join(prepared,'collector.json'),'utf8');
   assert.notEqual(spawnSync('bash',[],{input:copyInput,cwd:root,env,encoding:'utf8'}).status,0);
   assert.equal(readFileSync(path.join(prepared,'collector.json'),'utf8'),preparedConfig);
@@ -66,6 +69,13 @@ try {
     assert.match(readFileSync(calls,'utf8'),new RegExp('container inspect '+container));
   }
   assert.equal(readFileSync(path.join(target,'collector.json'),'utf8'),originalConfig);
+  const failedBuild=path.join(root,'failed-build');
+  writeFileSync(calls,'');
+  const buildFailure=run(script,[failedBuild],{TEST_RUNTIME_BUILD_FAILURE:'1'});
+  assert.notEqual(buildFailure.status,0);
+  assert.match(buildFailure.stderr,/Installation files are retained/);
+  assert.equal(statSync(path.join(failedBuild,'collector.json')).mode&0o777,0o600);
+  assert.doesNotMatch(readFileSync(calls,'utf8'),/^compose up /m);
   const failed=path.join(root,'failed');
   const failure=run(script,[failed],{TEST_STARTUP_FAILURE:'1'});
   assert.notEqual(failure.status,0);

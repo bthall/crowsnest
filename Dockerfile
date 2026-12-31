@@ -5,9 +5,9 @@ COPY package.json package-lock.json ./
 RUN --mount=type=secret,id=proxy_ca \
     if [ -f /run/secrets/proxy_ca ]; then export NODE_EXTRA_CA_CERTS=/run/secrets/proxy_ca; fi; \
     npm ci --ignore-scripts --omit=dev --no-audit --no-fund
-COPY scripts/build-board.mjs scripts/collector-metadata.mjs scripts/
+COPY scripts/build-board.mjs scripts/collector-metadata.mjs scripts/collector-dependencies.mjs scripts/
 COPY worker worker
-COPY collector/version.json collector/version.json
+COPY collector/version.json collector/Dockerfile collector/Dockerfile.proxy collector/
 COPY collector/crowsnest collector/crowsnest
 RUN node scripts/build-board.mjs --standalone
 

@@ -1,6 +1,7 @@
 const COLLECTOR = '__COLLECTOR_SOURCE__';
 const PROXY = '__PROXY_SOURCE__';
 const COMPOSE = '__COMPOSE_SOURCE__';
+const RUNTIME_BUILD = '__RUNTIME_BUILD_SOURCE__';
 const SETUP = '__SETUP_SOURCE__';
 const UPDATE_MANAGER = '__UPDATE_MANAGER_SOURCE__';
 const HTML = '__BOARD_HTML__';
@@ -71,7 +72,7 @@ function validatedReport(data) {
   return {containers,engineVersion:data.engineVersion,...data.collectorVersion!==undefined?{collectorVersion:data.collectorVersion}:{},...data.collectorProtocol!==undefined?{collectorProtocol:data.collectorProtocol}:{},...data.updateStatus!==undefined?{updateStatus:validatedUpdateStatus(data.updateStatus)}:{},...data.resourceSampling!==undefined?{resourceSampling:data.resourceSampling}:{},receivedAt:new Date().toISOString()};
 }
 function installer(config) {
-  const blocks=[['compose.yaml',COMPOSE],['collector.py',COLLECTOR],['proxy.cfg',PROXY],['crowsnest',UPDATE_MANAGER]];
+  const blocks=[['compose.yaml',COMPOSE],['build-runtimes.sh',RUNTIME_BUILD],['collector.py',COLLECTOR],['proxy.cfg',PROXY],['crowsnest',UPDATE_MANAGER]];
   blocks.push(['collector.json',JSON.stringify(config,null,2)]);
   const files=blocks.map(([file,body])=>"cat > "+file+" <<'CROWSNEST_FILE_EOF'\n"+body+"\nCROWSNEST_FILE_EOF\n").join('');
   return SETUP.replace('__WRITE_FILES__',()=>files);
@@ -113,8 +114,8 @@ function collectorConfig(env,id,token) {return {url:dashboardOrigin(env.SITE_ORI
 function collectorDownload(config,format='compose') {
   const downloadHeaders={...headers,'X-Crowsnest-Host-Id':config.hostId};
   if(format==='config')return new Response(JSON.stringify(config,null,2)+'\n',{headers:{...downloadHeaders,'Content-Type':'application/json','Content-Disposition':'attachment; filename="collector.json"'}});
-  const readme='Crowsnest collector '+COLLECTOR_VERSION+'\n\nReview compose.yaml, collector.py and proxy.cfg before starting.\ncollector.json contains private reporting credentials; never commit it.\nThe collector reads container status through a restricted socket proxy.\nThe proxy runs as container root with all capabilities dropped.\nNo ports are published. No logs or environment variables are reported.\n\nFollow the dashboard deployment steps to create a private directory,\nextract with tar --keep-old-files, write the current user UID/GID to .env,\nand run docker compose up -d. Do not overwrite an existing installation.\nAfter the independent collector release is published, use ./crowsnest migrate\nfor the one-time image migration, then ./crowsnest update for later updates.\nAutomatic updates remain disabled until explicitly enabled on this host.\nThe manager requires host Python 3.9+ and local Docker Compose v2 access.\nFull guide: https://github.com/bthall/crowsnest/blob/main/docs/deployment.md\n';
-  const bytes=tar([['compose.yaml',COMPOSE,0o644],['collector.py',COLLECTOR,0o644],['proxy.cfg',PROXY,0o644],['crowsnest',UPDATE_MANAGER,0o700],['collector.json',JSON.stringify(config,null,2)+'\n',0o600],['README.txt',readme,0o644]]);
+  const readme='Crowsnest collector '+COLLECTOR_VERSION+'\n\nReview compose.yaml, build-runtimes.sh, collector.py and proxy.cfg before starting.\ncollector.json contains private reporting credentials; never commit it.\nThe collector reads container status through a restricted socket proxy.\nThe proxy runs as container root with all capabilities dropped.\nNo ports are published. No logs or environment variables are reported.\n\nFollow the dashboard deployment steps to create a private directory,\nextract with tar --keep-old-files, write the current user UID/GID to .env,\nrun bash build-runtimes.sh, and then run docker compose up -d. Do not overwrite an existing installation.\nAfter the independent collector release is published, use ./crowsnest migrate\nfor the one-time image migration, then ./crowsnest update for later updates.\nAutomatic updates remain disabled until explicitly enabled on this host.\nThe manager requires host Python 3.9+ and local Docker Compose v2 access.\nFull guide: https://github.com/bthall/crowsnest/blob/main/docs/deployment.md\n';
+  const bytes=tar([['compose.yaml',COMPOSE,0o644],['build-runtimes.sh',RUNTIME_BUILD,0o644],['collector.py',COLLECTOR,0o644],['proxy.cfg',PROXY,0o644],['crowsnest',UPDATE_MANAGER,0o700],['collector.json',JSON.stringify(config,null,2)+'\n',0o600],['README.txt',readme,0o644]]);
   if(format==='setup')return json({hostId:config.hostId,packageBase64:btoa(Array.from(bytes,c=>String.fromCharCode(c)).join('')),setupCommand:"bash <<'CROWSNEST_SETUP'\nexport CROWSNEST_PREPARE_ONLY=1\n"+installer(config)+'\nCROWSNEST_SETUP\n'});
   return new Response(bytes,{headers:{...downloadHeaders,'Content-Type':'application/x-tar','Content-Disposition':'attachment; filename="crowsnest-collector.tar"'}});
 }

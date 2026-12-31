@@ -24,6 +24,7 @@ cd /srv/docker/crowsnest-collector &&
  tar --keep-old-files -xf ~/Downloads/crowsnest-collector.tar &&
  printf 'COLLECTOR_UID=%s\nCOLLECTOR_GID=%s\n' "$(id -u)" "$(id -g)" > .env) &&
 sudo docker compose config --quiet &&
+bash build-runtimes.sh sudo docker
 sudo docker compose up -d
 ```
 
@@ -46,7 +47,7 @@ sudo docker compose logs -f collector
 
 Omit sudo if your user already has Docker access. Successful reports log `Status delivered: ... containers`. The host should appear as Reporting in the dashboard. The collector retries failures every 30 seconds; reports become stale after two minutes.
 
-Before image migration, `docker compose pull` only updates the base runtimes because collector code is bind-mounted. After image migration, use `./crowsnest update`; see [collector updates](collector-updates.md). Keep credentials private.
+New source enrollments build both patched runtimes locally from pinned upstream images. The build script passes only the Dockerfile to Docker, so credentials stay out of the build context. After image migration, use `./crowsnest update`. See [collector updates](collector-updates.md). Keep credentials private.
 
 ## Manage hosts and reporting credentials
 

@@ -2,7 +2,7 @@ name: crowsnest-collector
 services:
   socket-proxy:
     container_name: crowsnest-socket-proxy
-    image: crowsnest-local/proxy-runtime:40beb7f58a05a1df33d03c2c
+    image: crowsnest-local/proxy-runtime:3618980eb2017174cc5c26fc
     pull_policy: never
     restart: unless-stopped
     user: "0:0"
@@ -24,7 +24,7 @@ services:
       start_period: 60s
   collector:
     container_name: crowsnest-collector
-    image: crowsnest-local/collector-runtime:74d64a719081c13721ba43cd
+    image: crowsnest-local/collector-runtime:1b2606fc0dd8830f0415b149
     pull_policy: never
     user: "${COLLECTOR_UID:?Set COLLECTOR_UID in .env}:${COLLECTOR_GID:?Set COLLECTOR_GID in .env}"
     restart: unless-stopped

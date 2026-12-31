@@ -16,6 +16,7 @@ Version numbers follow the policy in [docs/versioning.md](docs/versioning.md).
 - Update the standalone SQLite driver to better-sqlite3 13.2.0, including SQLite 3.54.1 and native-library detection fixes.
 - Refresh the digest-pinned Node 24 LTS base used to build and run the standalone image.
 - Update packaged and legacy collector runtimes to Python 3.15.3 and HAProxy 3.4.9, and scan both packaged images for fixable high/critical vulnerabilities in pull requests.
+- Refresh the pinned Python 3.15.3 Alpine digest and advance the restricted proxy base to HAProxy 3.5.1-alpine for collector 0.11.6.
 - Overlap host-list storage reads within a fixed concurrency budget, including when signal alerts are enabled.
 
 ### Fixed

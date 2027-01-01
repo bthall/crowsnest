@@ -2,7 +2,7 @@ name: crowsnest-collector
 services:
   socket-proxy:
     container_name: crowsnest-socket-proxy
-    image: crowsnest-local/proxy-runtime:3618980eb2017174cc5c26fc
+    image: crowsnest-local/proxy-runtime:660e4f988482f39a306d9b89
     pull_policy: never
     restart: unless-stopped
     user: "0:0"
